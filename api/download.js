@@ -12,7 +12,7 @@ module.exports = (req, res) => {
   }
 
   res.writeHead(302, {
-    Location: "https://campusmate-download.livesupportbd.workers.dev/",
+    Location: "https://download.campusmatebd.workers.dev/",
     "Cache-Control": "no-store",
   });
   return res.end();
