@@ -21,40 +21,55 @@ function photoUrl(photo) {
   return SUPABASE_URL + "/storage/v1/object/public/" + clean.split("/").map(encodeURIComponent).join("/");
 }
 
+function isNumericId(v) {
+  return /^\d+$/.test(String(v == null ? "" : v).trim());
+}
+
+// Only a custom (non-numeric) username is ever displayed. A numeric id is
+// used internally for the app deep link, but never shown in title/OG/popup.
+function displayUsername(user, fallback) {
+  const candidates = [user.custom_username, user.customUsername, user.handle, user.slug, user.username, fallback];
+  for (const candidate of candidates) {
+    const v = String(candidate == null ? "" : candidate).trim().replace(/^@/, "");
+    if (v && !isNumericId(v) && /^[A-Za-z0-9_.-]{1,50}$/.test(v)) return v;
+  }
+  return "";
+}
+
+function openIdentifier(user, fallback) {
+  return displayUsername(user, fallback) || String(user.username || fallback || "").trim();
+}
+
 function popupStyles() {
   return `<style>
 .cmb-profile-overlay{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px 16px;background:rgba(10,32,22,.58);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);overflow-y:auto;font-family:"Hind Siliguri",system-ui,-apple-system,"Segoe UI",sans-serif;animation:cmb-fade .3s ease both}
-.cmb-profile-card{position:relative;width:100%;max-width:410px;background:#fff;border-radius:28px;padding:38px 28px 28px;text-align:center;box-shadow:0 30px 80px rgba(6,30,18,.4);animation:cmb-pop .38s cubic-bezier(.2,1.4,.4,1) both;overflow:hidden}
-.cmb-profile-card:before{content:"";position:absolute;top:0;left:0;right:0;height:7px;background:linear-gradient(90deg,#1e7a4b,#34c47c 55%,#f5b53f)}
-.cmb-profile-close{position:absolute;top:14px;right:14px;width:36px;height:36px;border:none;border-radius:50%;background:#eef6f1;color:#42604f;font-size:17px;line-height:1;cursor:pointer}
+.cmb-profile-card{position:relative;width:100%;max-width:320px;background:#fff;border-radius:22px;padding:24px 20px 20px;text-align:center;box-shadow:0 24px 60px rgba(6,30,18,.38);animation:cmb-pop .38s cubic-bezier(.2,1.4,.4,1) both;overflow:hidden}
+.cmb-profile-card:before{content:"";position:absolute;top:0;left:0;right:0;height:6px;background:linear-gradient(90deg,#1e7a4b,#34c47c 55%,#f5b53f)}
+.cmb-profile-close{position:absolute;top:10px;right:10px;width:30px;height:30px;border:none;border-radius:50%;background:#eef6f1;color:#42604f;font-size:14px;line-height:1;cursor:pointer}
 .cmb-profile-close:hover{background:#e0efe6}
-.cmb-profile-badge{display:inline-block;background:#e8f5ee;color:#1e7a4b;font-weight:700;font-size:13.5px;padding:6px 14px;border-radius:999px;margin-bottom:20px}
-.cmb-profile-avatar{width:112px;height:112px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 16px;border:4px solid #e8f5ee;box-shadow:0 10px 28px rgba(30,122,75,.28);background:#e8f5ee}
-.cmb-profile-initial{width:112px;height:112px;border-radius:50%;margin:0 auto 16px;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#1e7a4b,#14532d);color:#fff;font-size:46px;font-weight:700;border:4px solid #e8f5ee;box-shadow:0 10px 28px rgba(30,122,75,.28)}
-.cmb-profile-nf-icon{width:92px;height:92px;border-radius:50%;margin:0 auto 16px;display:flex;align-items:center;justify-content:center;background:#e8f5ee;font-size:44px}
-.cmb-profile-name{margin:0;font-size:28px;line-height:1.25;color:#0f2a1e;font-weight:700;word-break:break-word}
-.cmb-profile-username{color:#1e7a4b;font-weight:700;font-size:17px;margin-top:4px;word-break:break-all}
-.cmb-profile-inst{color:#4c6a5a;font-size:16px;margin-top:12px;line-height:1.55}
-.cmb-profile-course{color:#637794;font-size:15px;margin-top:2px;line-height:1.5}
-.cmb-profile-sub{color:#637794;font-size:16px;margin-top:10px;line-height:1.65}
-.cmb-profile-actions{margin-top:26px;display:flex;flex-direction:column;gap:12px}
-.cmb-profile-btn{display:block;width:100%;box-sizing:border-box;padding:17px 20px;border-radius:17px;font-size:19px;font-weight:700;text-decoration:none;text-align:center;cursor:pointer;font-family:inherit}
-.cmb-profile-btn-download{background:linear-gradient(135deg,#23935a,#1e7a4b 55%,#166534);color:#fff;border:none;box-shadow:0 14px 30px rgba(30,122,75,.38)}
-.cmb-profile-btn-download:hover{filter:brightness(1.06)}
-.cmb-profile-btn-open{background:#e8f5ee;color:#1e7a4b;border:1.5px solid #1e7a4b}
-.cmb-profile-btn-open:hover{background:#d9efe2}
-.cmb-profile-hint{color:#8aa294;font-size:13.5px;margin-top:16px;line-height:1.55;min-height:20px}
+.cmb-profile-badge{display:inline-block;background:#e8f5ee;color:#1e7a4b;font-weight:700;font-size:12px;padding:4px 11px;border-radius:999px;margin-bottom:14px}
+.cmb-profile-avatar{width:76px;height:76px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 10px;border:3px solid #e8f5ee;box-shadow:0 8px 20px rgba(30,122,75,.26);background:#e8f5ee}
+.cmb-profile-initial{width:76px;height:76px;border-radius:50%;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#1e7a4b,#14532d);color:#fff;font-size:32px;font-weight:700;border:3px solid #e8f5ee;box-shadow:0 8px 20px rgba(30,122,75,.26)}
+.cmb-profile-name{margin:0;font-size:21px;line-height:1.25;color:#0f2a1e;font-weight:700;word-break:break-word}
+.cmb-profile-username{color:#1e7a4b;font-weight:700;font-size:14.5px;margin-top:2px;word-break:break-all}
+.cmb-profile-inst{color:#4c6a5a;font-size:14px;margin-top:8px;line-height:1.45}
+.cmb-profile-course{color:#637794;font-size:13.5px;margin-top:1px;line-height:1.45}
+.cmb-profile-actions{margin-top:18px}
+.cmb-profile-btn{display:block;width:100%;box-sizing:border-box;padding:11px 16px;border-radius:13px;font-size:16.5px;font-weight:700;text-decoration:none;text-align:center;cursor:pointer;font-family:inherit}
+.cmb-profile-btn-open{background:linear-gradient(135deg,#23935a,#1e7a4b 55%,#166534);color:#fff;border:none;box-shadow:0 10px 22px rgba(30,122,75,.35)}
+.cmb-profile-btn-open:hover{filter:brightness(1.06)}
+.cmb-profile-hint{color:#8aa294;font-size:12px;margin-top:10px;line-height:1.5;min-height:16px}
 @keyframes cmb-fade{from{opacity:0}to{opacity:1}}
-@keyframes cmb-pop{from{opacity:0;transform:translateY(26px) scale(.96)}to{opacity:1;transform:none}}
-@media (max-width:480px){.cmb-profile-card{padding:34px 22px 24px;border-radius:24px}.cmb-profile-avatar,.cmb-profile-initial{width:98px;height:98px}.cmb-profile-name{font-size:25px}}
+@keyframes cmb-pop{from{opacity:0;transform:translateY(22px) scale(.96)}to{opacity:1;transform:none}}
+@media (max-width:480px){.cmb-profile-card{padding:22px 18px 18px;border-radius:20px}.cmb-profile-avatar,.cmb-profile-initial{width:72px;height:72px}.cmb-profile-name{font-size:20px}}
 </style>`;
 }
 
-function popupScript(username, autoOpen) {
+function popupScript(identifier, autoOpen) {
   const config = JSON.stringify({
-    username: username || "",
+    username: identifier || "",
     autoOpen: !!autoOpen,
-    profileUrl: SITE_URL + "/" + encodeURIComponent(username || ""),
+    profileUrl: SITE_URL + "/" + encodeURIComponent(identifier || ""),
   }).replace(/</g, "\\u003c");
   return `<script>(function(){
 var cfg=${config};
@@ -69,7 +84,7 @@ overlay.addEventListener("click",function(e){if(e.target===overlay)closePopup();
 document.addEventListener("keydown",function(e){if(e.key==="Escape")closePopup();});
 if(!cfg.autoOpen||!cfg.username)return;
 var hint=document.getElementById("cmb-profile-hint");
-function showHint(){if(hint)hint.textContent="অ্যাপ না খুললে \u201Cঅ্যাপে খুলুন\u201D চাপুন, অথবা অ্যাপ ডাউনলোড করুন।";}
+function showHint(){if(hint)hint.textContent="অ্যাপ না খুললে \u201Cঅ্যাপ খুলুন\u201D বাটনে চাপুন।";}
 if(/[?&]app=0(?:&|$)/.test(window.location.search)){showHint();return;}
 var ua=navigator.userAgent||"";
 var isAndroid=/Android/i.test(ua);
@@ -104,12 +119,14 @@ setTimeout(function(){
 }
 
 function profilePopup(user, username) {
-  const name = user.name || username;
-  const uname = user.username || username;
+  const name = user.name || displayUsername(user, username) || "CampusMate BD";
+  const display = displayUsername(user, username);
+  const openId = openIdentifier(user, username);
   const img = photoUrl(user.photo_url);
   const avatar = img
     ? `<img class="cmb-profile-avatar" src="${esc(img)}" alt="${esc(name)}">`
     : `<div class="cmb-profile-initial">${esc(String(name).trim().charAt(0).toUpperCase() || "?")}</div>`;
+  const unameLine = display ? `<div class="cmb-profile-username">@${esc(display)}</div>` : "";
   const inst = user.institution ? `<p class="cmb-profile-inst">📍 ${esc(user.institution)}</p>` : "";
   const course = user.course ? `<p class="cmb-profile-course">🎓 ${esc(user.course)}</p>` : "";
   return `<div class="cmb-profile-overlay" id="cmb-profile-overlay">
@@ -118,11 +135,10 @@ function profilePopup(user, username) {
     <span class="cmb-profile-badge">🎓 CampusMate BD প্রোফাইল</span>
     ${avatar}
     <h1 class="cmb-profile-name">${esc(name)}</h1>
-    <div class="cmb-profile-username">@${esc(uname)}</div>
+    ${unameLine}
     ${inst}${course}
     <div class="cmb-profile-actions">
-      <a class="cmb-profile-btn cmb-profile-btn-download" href="/api/download">⬇️ অ্যাপ ডাউনলোড করুন</a>
-      <a class="cmb-profile-btn cmb-profile-btn-open" href="campusmatebd://u/${encodeURIComponent(uname)}">📱 অ্যাপে খুলুন</a>
+      <a class="cmb-profile-btn cmb-profile-btn-open" href="campusmatebd://u/${encodeURIComponent(openId)}">📱 অ্যাপ খুলুন</a>
     </div>
     <p class="cmb-profile-hint" id="cmb-profile-hint">অ্যাপ থাকলে automatically অ্যাপে খোলার চেষ্টা করা হচ্ছে…</p>
   </div>
@@ -142,6 +158,12 @@ function replaceMeta(html, attr, name, value) {
   return /<\/head>/i.test(html) ? html.replace(/<\/head>/i, tag + "</head>") : tag + html;
 }
 
+function removeMeta(html, attr, name) {
+  const safeName = name.replace(/:/g, "\\:");
+  const re = new RegExp("<meta[^>]+" + attr + "=[\"']" + safeName + "[\"'][^>]*>", "i");
+  return html.replace(re, "");
+}
+
 function injectPopup(html, opts) {
   let out = String(html || "");
   const title = opts.title + " | CampusMate BD";
@@ -153,7 +175,16 @@ function injectPopup(html, opts) {
   out = replaceMeta(out, "property", "og:description", opts.desc);
   out = replaceMeta(out, "property", "og:type", opts.ogType || "profile");
   out = replaceMeta(out, "property", "og:url", opts.url);
-  if (opts.ogImage) out = replaceMeta(out, "property", "og:image", opts.ogImage);
+  out = replaceMeta(out, "property", "og:image", opts.ogImage);
+  out = replaceMeta(out, "property", "og:image:secure_url", opts.ogImage);
+  out = replaceMeta(out, "property", "og:image:alt", title);
+  out = removeMeta(out, "property", "og:image:width");
+  out = removeMeta(out, "property", "og:image:height");
+  out = replaceMeta(out, "name", "twitter:card", "summary_large_image");
+  out = replaceMeta(out, "name", "twitter:title", title);
+  out = replaceMeta(out, "name", "twitter:description", opts.desc);
+  out = replaceMeta(out, "name", "twitter:image", opts.ogImage);
+  out = replaceMeta(out, "name", "twitter:image:alt", title);
   const canonical = `<link rel="canonical" href="${esc(opts.url)}">`;
   out = /<link[^>]+rel=[\"']canonical[\"'][^>]*>/i.test(out)
     ? out.replace(/<link[^>]+rel=[\"']canonical[\"'][^>]*>/i, () => canonical)
@@ -208,7 +239,6 @@ module.exports = async function handler(req, res) {
   res.setHeader("Content-Type", "text/html; charset=utf-8");
   res.setHeader("Cache-Control", "public, s-maxage=60, stale-while-revalidate=300");
 
-  const profileUrl = SITE_URL + "/" + encodeURIComponent(username);
   const renderNotFound = async () => {
     const home = await homepageHtml(req);
     return res.status(404).send(home);
@@ -242,18 +272,24 @@ module.exports = async function handler(req, res) {
 
   if (!user) return renderNotFound();
 
-  const name = user.name || username;
-  const uname = user.username || username;
-  const desc = name + " (@" + uname + ")" + (user.institution ? " — " + user.institution : "") + "। CampusMate BD অ্যাপে যুক্ত হোন।";
+  const display = displayUsername(user, username);
+  const openId = openIdentifier(user, username);
+  const name = user.name || display || "CampusMate BD";
+  const title = display ? name + " (@" + display + ")" : name;
+  const desc = user.institution
+    ? String(user.institution) + (user.course ? " • " + user.course : "")
+    : "CampusMate BD-তে " + name + "-এর প্রোফাইল";
+  const ogImage = photoUrl(user.photo_url) || SITE_URL + "/logo.png";
+  const canonicalUrl = SITE_URL + "/" + encodeURIComponent(display || openId);
   const home = await homepageHtml(req);
   return res.status(200).send(injectPopup(home, {
-    title: name + " (@" + uname + ")",
+    title: title,
     desc: desc,
     ogType: "profile",
-    ogImage: photoUrl(user.photo_url),
-    url: SITE_URL + "/" + encodeURIComponent(uname),
+    ogImage: ogImage,
+    url: canonicalUrl,
     popup: profilePopup(user, username),
-    username: uname,
+    username: openId,
     autoOpen: true,
   }));
 };
