@@ -313,7 +313,7 @@ function profilePopup(user, username) {
     ${unameLine}
     ${inst}${course}
     <div class="cmb-profile-actions">
-      <a class="cmb-profile-btn cmb-profile-btn-open" href="campusmatebd://u/${encodeURIComponent(openId)}">Open App</a>           <a href="/api/download" download style="display:block;margin-top:8px;color:#d92d20;font-size:11px;font-weight:600;line-height:1.3;text-decoration:underline;text-underline-offset:2px">App not installed? Download and login first.</a>
+      <a class="cmb-profile-btn cmb-profile-btn-open" href="campusmatebd://u/${encodeURIComponent(openId)}">Open App</a>           <a href="/api/download" download style="display:block;margin-top:8px;color:#d92d20;font-size:11px;font-weight:600;line-height:1.3;text-decoration:none">App not installed? Download and login first.</a>
     </div>
   </div>
 </div>`;
