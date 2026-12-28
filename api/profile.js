@@ -43,7 +43,7 @@ function openIdentifier(user, fallback) {
 function popupStyles() {
   return `<style>
 .cmb-profile-overlay{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px 16px;background:rgba(10,32,22,.58);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);overflow-y:auto;font-family:"Hind Siliguri",system-ui,-apple-system,"Segoe UI",sans-serif;animation:cmb-fade .3s ease both}
-.cmb-profile-card{position:relative;width:100%;max-width:320px;background:#fff;border-radius:22px;padding:24px 20px 20px;text-align:center;box-shadow:0 24px 60px rgba(6,30,18,.38);animation:cmb-pop .38s cubic-bezier(.2,1.4,.4,1) both;overflow:hidden}
+.cmb-profile-card{position:relative;width:100%;max-width:320px;background:#fff;border-radius:22px;padding:24px 20px 18px;text-align:center;box-shadow:0 24px 60px rgba(6,30,18,.38);animation:cmb-pop .38s cubic-bezier(.2,1.4,.4,1) both;overflow:hidden}
 .cmb-profile-card:before{content:"";position:absolute;top:0;left:0;right:0;height:6px;background:linear-gradient(90deg,#1e7a4b,#34c47c 55%,#f5b53f)}
 .cmb-profile-close{position:absolute;top:10px;right:10px;width:30px;height:30px;border:none;border-radius:50%;background:#eef6f1;color:#42604f;font-size:14px;line-height:1;cursor:pointer}
 .cmb-profile-close:hover{background:#e0efe6}
@@ -54,11 +54,11 @@ function popupStyles() {
 .cmb-profile-username{color:#1e7a4b;font-weight:700;font-size:14.5px;margin-top:2px;word-break:break-all}
 .cmb-profile-inst{color:#4c6a5a;font-size:14px;margin-top:8px;line-height:1.45}
 .cmb-profile-course{color:#637794;font-size:13.5px;margin-top:1px;line-height:1.45}
-.cmb-profile-actions{margin-top:18px}
-.cmb-profile-btn{display:block;width:100%;box-sizing:border-box;padding:11px 16px;border-radius:13px;font-size:16.5px;font-weight:700;text-decoration:none;text-align:center;cursor:pointer;font-family:inherit}
+.cmb-profile-actions{margin-top:14px}
+.cmb-profile-btn{display:block;width:100%;box-sizing:border-box;padding:8px 14px;border-radius:11px;font-size:15.5px;font-weight:700;text-decoration:none;text-align:center;cursor:pointer;font-family:inherit}
 .cmb-profile-btn-open{background:linear-gradient(135deg,#23935a,#1e7a4b 55%,#166534);color:#fff;border:none;box-shadow:0 10px 22px rgba(30,122,75,.35)}
 .cmb-profile-btn-open:hover{filter:brightness(1.06)}
-.cmb-profile-hint{color:#8aa294;font-size:12px;margin-top:10px;line-height:1.5;min-height:16px}
+
 @keyframes cmb-fade{from{opacity:0}to{opacity:1}}
 @keyframes cmb-pop{from{opacity:0;transform:translateY(22px) scale(.96)}to{opacity:1;transform:none}}
 @media (max-width:480px){.cmb-profile-card{padding:22px 18px 18px;border-radius:20px}.cmb-profile-avatar,.cmb-profile-initial{width:72px;height:72px}.cmb-profile-name{font-size:20px}}
@@ -83,8 +83,8 @@ for(var i=0;i<closers.length;i++){closers[i].addEventListener("click",closePopup
 overlay.addEventListener("click",function(e){if(e.target===overlay)closePopup();});
 document.addEventListener("keydown",function(e){if(e.key==="Escape")closePopup();});
 if(!cfg.autoOpen||!cfg.username)return;
-var hint=document.getElementById("cmb-profile-hint");
-function showHint(){if(hint)hint.textContent="অ্যাপ না খুললে \u201Cঅ্যাপ খুলুন\u201D বাটনে চাপুন।";}
+
+function showHint(){}
 if(/[?&]app=0(?:&|$)/.test(window.location.search)){showHint();return;}
 var ua=navigator.userAgent||"";
 var isAndroid=/Android/i.test(ua);
@@ -127,20 +127,20 @@ function profilePopup(user, username) {
     ? `<img class="cmb-profile-avatar" src="${esc(img)}" alt="${esc(name)}">`
     : `<div class="cmb-profile-initial">${esc(String(name).trim().charAt(0).toUpperCase() || "?")}</div>`;
   const unameLine = display ? `<div class="cmb-profile-username">@${esc(display)}</div>` : "";
-  const inst = user.institution ? `<p class="cmb-profile-inst">📍 ${esc(user.institution)}</p>` : "";
-  const course = user.course ? `<p class="cmb-profile-course">🎓 ${esc(user.course)}</p>` : "";
+  const inst = user.institution ? `<p class="cmb-profile-inst">${esc(user.institution)}</p>` : "";
+  const course = user.course ? `<p class="cmb-profile-course">${esc(user.course)}</p>` : "";
   return `<div class="cmb-profile-overlay" id="cmb-profile-overlay">
   <div class="cmb-profile-card" role="dialog" aria-modal="true" aria-label="${esc(name)}">
-    <button type="button" class="cmb-profile-close" data-cmb-close aria-label="বন্ধ করুন">✕</button>
-    <span class="cmb-profile-badge">🎓 CampusMate BD প্রোফাইল</span>
+    <button type="button" class="cmb-profile-close" data-cmb-close aria-label="Close">✕</button>
+    <span class="cmb-profile-badge">CampusMate BD Profile</span>
     ${avatar}
     <h1 class="cmb-profile-name">${esc(name)}</h1>
     ${unameLine}
     ${inst}${course}
     <div class="cmb-profile-actions">
-      <a class="cmb-profile-btn cmb-profile-btn-open" href="campusmatebd://u/${encodeURIComponent(openId)}">📱 অ্যাপ খুলুন</a>
+      <a class="cmb-profile-btn cmb-profile-btn-open" href="campusmatebd://u/${encodeURIComponent(openId)}">Open App</a>
     </div>
-    <p class="cmb-profile-hint" id="cmb-profile-hint">অ্যাপ থাকলে automatically অ্যাপে খোলার চেষ্টা করা হচ্ছে…</p>
+    
   </div>
 </div>`;
 }
@@ -278,7 +278,7 @@ module.exports = async function handler(req, res) {
   const title = display ? name + " (@" + display + ")" : name;
   const desc = user.institution
     ? String(user.institution) + (user.course ? " • " + user.course : "")
-    : "CampusMate BD-তে " + name + "-এর প্রোফাইল";
+    : name + "'s profile on CampusMate BD";
   const ogImage = photoUrl(user.photo_url) || SITE_URL + "/logo.png";
   const canonicalUrl = SITE_URL + "/" + encodeURIComponent(display || openId);
   const home = await homepageHtml(req);
