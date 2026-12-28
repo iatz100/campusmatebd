@@ -11,14 +11,14 @@ function esc(v) {
     .replace(/'/g, "&#39;");
 }
 
-function photoUrl(photo) {
-  if (!photo) return "";
-  const p = String(photo).trim();
+function encodeStoragePath(p) { const q = p.indexOf("?"); const path = q >= 0 ? p.slice(0, q) : p; const query = q >= 0 ? p.slice(q) : ""; return path.split("/").map((s) => { try { return encodeURIComponent(decodeURIComponent(s)); } catch (e) { return encodeURIComponent(s); } }).join("/") + query; } function photoUrl(...values) {
+  const photo = values.find((v) => v != null && String(v).trim() !== ""); if (!photo) return "";
+  const p = String(photo).trim().replace(/^["']+|["']+$/g, "");
   if (!p) return "";
-  if (/^https?:\/\//i.test(p)) return p;
-  const clean = p.replace(/^\/+/, "");
-  if (clean.indexOf("storage/v1/") === 0) return SUPABASE_URL + "/" + clean;
-  return SUPABASE_URL + "/storage/v1/object/public/" + clean.split("/").map(encodeURIComponent).join("/");
+  if (/^(data:image\/|blob:)/i.test(p)) return p; if (p.indexOf("//") === 0) return "https:" + p; if (/^https?:\/\//i.test(p)) return p.replace(/^http:\/\//i, "https://");
+  let clean = p.replace(/^\.\//, "").replace(/^\/+/, ""); clean = clean.replace(/^object\/public\//, "storage/v1/object/public/").replace(/^public\//, "storage/v1/object/public/");
+  if (clean.indexOf("storage/v1/") === 0) return SUPABASE_URL + "/" + encodeStoragePath(clean);
+  const path = clean.indexOf("/") >= 0 ? clean : "avatars/" + clean; return SUPABASE_URL + "/storage/v1/object/public/" + encodeStoragePath(path);
 }
 
 function isNumericId(v) {
@@ -295,10 +295,10 @@ function profilePopup(user, username) {
   const name = user.name || displayUsername(user, username) || "CampusMate BD";
   const display = displayUsername(user, username);
   const openId = openIdentifier(user, username);
-  const img = photoUrl(user.photo_url);
-  const avatar = img
-    ? `<img class="cmb-profile-avatar" src="${esc(img)}" alt="${esc(name)}">`
-    : `<div class="cmb-profile-initial">${esc(String(name).trim().charAt(0).toUpperCase() || "?")}</div>`;
+  const img = photoUrl(user.photo_url, user.avatar_url, user.avatar, user.photo, user.profile_photo_url, user.image_url);
+  const initial = esc(String(name).trim().charAt(0).toUpperCase() || "?"); const avatar = img
+    ? "<img class=\"cmb-profile-avatar\" src=\"" + esc(img) + "\" alt=\"" + esc(name) + "\" onerror=\"this.onerror=null;this.style.display='none';var f=this.nextElementSibling;if(f)f.style.display='flex';\"><div class=\"cmb-profile-initial\" style=\"display:none\" aria-hidden=\"true\">" + initial + "</div>"
+    : "<div class=\"cmb-profile-initial\">" + initial + "</div>";
   const unameLine = display ? `<div class="cmb-profile-username">@${esc(display)}</div>` : "";
   const institution = englishInstitution(user);
   const inst = institution ? `<p class="cmb-profile-inst">${esc(institution)}</p>` : "";
@@ -455,7 +455,7 @@ module.exports = async function handler(req, res) {
   const desc = institution
     ? institution + (courseText ? " • " + courseText : "")
     : name + "'s profile on CampusMate BD";
-  const ogImage = photoUrl(user.photo_url) || SITE_URL + "/logo.png";
+  const ogImage = photoUrl(user.photo_url, user.avatar_url, user.avatar, user.photo, user.profile_photo_url, user.image_url) || SITE_URL + "/logo.png";
   const canonicalUrl = SITE_URL + "/" + encodeURIComponent(display || openId);
   const home = await homepageHtml(req);
   return res.status(200).send(injectPopup(home, {
