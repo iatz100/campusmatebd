@@ -40,6 +40,181 @@ function openIdentifier(user, fallback) {
   return displayUsername(user, fallback) || String(user.username || fallback || "").trim();
 }
 
+// --- English institution names -------------------------------------------
+// Prefer an English field from the profile data; otherwise map known
+// Bengali college names to English and transliterate anything remaining,
+// so the popup and OG description never show a Bengali college name.
+const INSTITUTION_EN = {
+  "আনন্দ মোহন কলেজ": "Ananda Mohan College",
+  "সরকারি আনন্দ মোহন কলেজ": "Govt. Ananda Mohan College",
+  "ঢাকা কলেজ": "Dhaka College",
+  "ইডেন মহিলা কলেজ": "Eden Mohila College",
+  "সরকারি তিতুমীর কলেজ": "Govt. Titumir College",
+  "তিতুমীর কলেজ": "Titumir College",
+  "বেগম বদরুন্নেসা সরকারি মহিলা কলেজ": "Begum Badrunnesa Govt. Girls' College",
+  "কবি নজরুল সরকারি কলেজ": "Kabi Nazrul Govt. College",
+  "সরকারি বাংলা কলেজ": "Govt. Bangla College",
+  "রাজশাহী কলেজ": "Rajshahi College",
+  "চট্টগ্রাম কলেজ": "Chattogram College",
+  "সরকারি হাজী মুহাম্মদ মহসিন কলেজ": "Govt. Hazi Mohammad Mohsin College",
+  "কুমিল্লা ভিক্টোরিয়া সরকারি কলেজ": "Cumilla Victoria Govt. College",
+  "মুরারিচাঁদ কলেজ": "Murari Chand College",
+  "সিলেট এমসি কলেজ": "Sylhet MC College",
+  "সরকারি ব্রজমোহন কলেজ": "Govt. Brojomohun College",
+  "সরকারি ব্রজলাল কলেজ": "Govt. Brajalal College",
+  "কারমাইকেল কলেজ": "Carmichael College",
+  "রংপুর কারমাইকেল কলেজ": "Carmichael College, Rangpur",
+  "দিনাজপুর সরকারি কলেজ": "Dinajpur Govt. College",
+  "নাসিরাবাদ কলেজ": "Nasirabad College",
+  "মুমিনুন্নিসা সরকারি মহিলা কলেজ": "Muminunnisa Govt. Women's College",
+  "আশেক মাহমুদ কলেজ": "Ashek Mahmud College",
+  "সরকারি সা'দত কলেজ": "Govt. Saadat College",
+  "নেত্রকোণা সরকারি কলেজ": "Netrokona Govt. College",
+  "গুরুদয়াল সরকারি কলেজ": "Gurudayal Govt. College",
+  "সরকারি রাজেন্দ্র কলেজ": "Govt. Rajendra College",
+  "সরকারি মাইকেল মধুসূদন কলেজ": "Govt. Michael Madhusudan College",
+  "কুষ্টিয়া সরকারি কলেজ": "Kushtia Govt. College",
+  "সরকারি এডওয়ার্ড কলেজ": "Govt. Edward College",
+  "সিরাজগঞ্জ সরকারি কলেজ": "Sirajganj Govt. College",
+  "সরকারি আজিজুল হক কলেজ": "Govt. Azizul Haque College",
+  "নবাব সিরাজ-উদ-দৌলা সরকারি কলেজ": "Nawab Siraj-Ud-Dowla Govt. College",
+  "ভাওয়াল বদরে আলম সরকারি কলেজ": "Bhawal Badre Alam Govt. College",
+  "সরকারি তোলারাম কলেজ": "Govt. Tolaram College",
+  "সরকারি দেবেন্দ্র কলেজ": "Govt. Debendra College",
+  "সরকারি হরগঙ্গা কলেজ": "Govt. Haraganga College",
+  "সরকারি নাজিমুদ্দিন কলেজ": "Govt. Nazimuddin College",
+  "বৃন্দাবন সরকারি কলেজ": "Brindaban Govt. College",
+  "সরকারি সোহরাওয়ার্দী কলেজ": "Govt. Suhrawardy College",
+  "সরকারি পিসি কলেজ": "Govt. P.C. College",
+  "ঢাকা বিশ্ববিদ্যালয়": "University of Dhaka",
+  "জাতীয় বিশ্ববিদ্যালয়": "National University",
+  "রাজশাহী বিশ্ববিদ্যালয়": "University of Rajshahi",
+  "চট্টগ্রাম বিশ্ববিদ্যালয়": "University of Chattogram",
+  "জাহাঙ্গীরনগর বিশ্ববিদ্যালয়": "Jahangirnagar University",
+  "খুলনা বিশ্ববিদ্যালয়": "Khulna University",
+  "বরিশাল বিশ্ববিদ্যালয়": "University of Barishal",
+  "শাহজালাল বিজ্ঞান ও প্রযুক্তি বিশ্ববিদ্যালয়": "Shahjalal University of Science and Technology",
+  "কুমিল্লা বিশ্ববিদ্যালয়": "Comilla University",
+  "জগন্নাথ বিশ্ববিদ্যালয়": "Jagannath University",
+  "ইসলামী বিশ্ববিদ্যালয়": "Islamic University",
+  "বেগম রোকেয়া বিশ্ববিদ্যালয়": "Begum Rokeya University",
+  "জাতীয় কবি কাজী নজরুল ইসলাম বিশ্ববিদ্যালয়": "Jatiya Kabi Kazi Nazrul Islam University"
+};
+
+const WORD_EN = {
+  "সরকারি": "Govt.", "বেসরকারি": "Private", "মহিলা": "Women's", "বালিকা": "Girls'",
+  "কলেজ": "College", "বিশ্ববিদ্যালয়": "University", "স্কুল": "School", "বিদ্যালয়": "School",
+  "মাদ্রাসা": "Madrasa", "ইনস্টিটিউট": "Institute", "পলিটেকনিক": "Polytechnic",
+  "টেকনিক্যাল": "Technical", "ক্যাডেট": "Cadet", "মেডিকেল": "Medical",
+  "ইঞ্জিনিয়ারিং": "Engineering", "বিজ্ঞান": "Science", "প্রযুক্তি": "Technology",
+  "কৃষি": "Agricultural", "আইন": "Law", "শহীদ": "Shaheed", "স্মৃতি": "Memorial",
+  "আদর্শ": "Ideal", "কেন্দ্রীয়": "Central", "জাতীয়": "National", "ইসলামিয়া": "Islamia",
+  "ইসলামিক": "Islamic", "ইসলামী": "Islamic", "মুসলিম": "Muslim", "উচ্চ": "Higher",
+  "মাধ্যমিক": "Secondary", "একাডেমি": "Academy", "ক্যাম্পাস": "Campus", "ও": "and",
+  "অনার্স": "Honours", "ডিগ্রি": "Degree", "মাস্টার্স": "Masters", "এইচএসসি": "HSC",
+  "এসএসসি": "SSC", "বিএ": "BA", "বিএসসি": "BSc", "বিবিএস": "BBS", "বিবিএ": "BBA",
+  "ঢাকা": "Dhaka", "ময়মনসিংহ": "Mymensingh", "চট্টগ্রাম": "Chattogram", "রাজশাহী": "Rajshahi",
+  "খুলনা": "Khulna", "বরিশাল": "Barishal", "সিলেট": "Sylhet", "রংপুর": "Rangpur",
+  "কুমিল্লা": "Cumilla", "নারায়ণগঞ্জ": "Narayanganj", "গাজীপুর": "Gazipur", "টাঙ্গাইল": "Tangail",
+  "জামালপুর": "Jamalpur", "শেরপুর": "Sherpur", "নেত্রকোণা": "Netrokona", "কিশোরগঞ্জ": "Kishoreganj",
+  "ফরিদপুর": "Faridpur", "যশোর": "Jashore", "কুষ্টিয়া": "Kushtia", "পাবনা": "Pabna",
+  "বগুড়া": "Bogura", "দিনাজপুর": "Dinajpur", "সিরাজগঞ্জ": "Sirajganj", "নোয়াখালী": "Noakhali",
+  "ফেনী": "Feni", "কক্সবাজার": "Cox's Bazar", "হবিগঞ্জ": "Habiganj", "মৌলভীবাজার": "Moulvibazar",
+  "সুনামগঞ্জ": "Sunamganj", "ব্রাহ্মণবাড়িয়া": "Brahmanbaria", "চাঁদপুর": "Chandpur",
+  "লক্ষ্মীপুর": "Lakshmipur", "পটুয়াখালী": "Patuakhali", "ভোলা": "Bhola", "সাতক্ষীরা": "Satkhira",
+  "বাগেরহাট": "Bagerhat", "নাটোর": "Natore", "নওগাঁ": "Naogaon", "জয়পুরহাট": "Joypurhat",
+  "মানিকগঞ্জ": "Manikganj", "মুন্সীগঞ্জ": "Munshiganj", "নরসিংদী": "Narsingdi",
+  "মাদারীপুর": "Madaripur", "গোপালগঞ্জ": "Gopalganj", "শরীয়তপুর": "Shariatpur",
+  "রাজবাড়ী": "Rajbari", "ঝিনাইদহ": "Jhenaidah", "মাগুরা": "Magura", "নড়াইল": "Narail",
+  "চুয়াডাঙ্গা": "Chuadanga", "মেহেরপুর": "Meherpur", "পিরোজপুর": "Pirojpur",
+  "ঝালকাঠি": "Jhalokathi", "বরগুনা": "Barguna", "লালমনিরহাট": "Lalmonirhat",
+  "কুড়িগ্রাম": "Kurigram", "গাইবান্ধা": "Gaibandha", "নীলফামারী": "Nilphamari",
+  "ঠাকুরগাঁও": "Thakurgaon", "পঞ্চগড়": "Panchagarh", "চাঁপাইনবাবগঞ্জ": "Chapai Nawabganj",
+  "খাগড়াছড়ি": "Khagrachhari", "রাঙ্গামাটি": "Rangamati", "বান্দরবান": "Bandarban",
+  "আনন্দ": "Ananda", "মোহন": "Mohan", "মোহাম্মদ": "Mohammad", "মুহাম্মদ": "Muhammad",
+  "আহমেদ": "Ahmed", "আহমদ": "Ahmad", "হোসেন": "Hossain", "হাসান": "Hasan",
+  "রহমান": "Rahman", "ইসলাম": "Islam", "উদ্দিন": "Uddin", "আলী": "Ali", "খান": "Khan",
+  "চৌধুরী": "Chowdhury", "সরকার": "Sarkar", "বেগম": "Begum", "শেখ": "Sheikh",
+  "মিয়া": "Mia", "মোল্লা": "Mollah", "কাজী": "Kazi", "সৈয়দ": "Syed", "হক": "Haque",
+  "আলম": "Alam", "কবির": "Kabir", "নজরুল": "Nazrul", "কবি": "Kabi", "রোকেয়া": "Rokeya",
+  "বঙ্গবন্ধু": "Bangabandhu", "মুজিবুর": "Mujibur", "মুজিব": "Mujib", "জিয়া": "Zia",
+  "ফজলুল": "Fazlul", "আবুল": "Abul", "আবদুল": "Abdul", "আব্দুল": "Abdul", "নুর": "Nur",
+  "নূর": "Noor", "সালাম": "Salam", "কাদের": "Quader", "আজিজ": "Aziz", "আজিজুল": "Azizul",
+  "মাহমুদ": "Mahmud", "মাহবুব": "Mahbub", "রফিক": "Rafiq", "শফিক": "Shafiq",
+  "আনোয়ার": "Anwar", "করিম": "Karim", "রহিম": "Rahim", "সেলিম": "Selim", "হারুন": "Harun",
+  "মামুন": "Mamun", "আরিফ": "Arif", "শরীফ": "Sharif", "হাবিব": "Habib",
+  "জাহাঙ্গীর": "Jahangir", "সিরাজ": "Siraj", "কামাল": "Kamal", "জামাল": "Jamal",
+  "শাহ": "Shah", "শাহজালাল": "Shahjalal", "নাসির": "Nasir", "ফারুক": "Faruk",
+  "ওমর": "Omar", "ইউসুফ": "Yusuf", "ইব্রাহিম": "Ibrahim", "ইসমাইল": "Ismail",
+  "জাকির": "Zakir", "জাহিদ": "Zahid", "সাঈদ": "Sayeed", "রাশেদ": "Rashed",
+  "খালিদ": "Khalid", "তারেক": "Tarek", "ইমরান": "Imran", "ফাহিম": "Fahim",
+  "নাঈম": "Naim", "রাকিব": "Rakib", "সজীব": "Sajib", "রাজীব": "Rajib",
+  "আমিন": "Amin", "আমিনুল": "Aminul", "শহিদুল": "Shahidul", "ইকবাল": "Iqbal",
+  "সাইফুল": "Saiful", "আশেক": "Ashek", "গুরুদয়াল": "Gurudayal", "কারমাইকেল": "Carmichael",
+  "মাইকেল": "Michael", "মধুসূদন": "Madhusudan", "রাজেন্দ্র": "Rajendra", "দেবেন্দ্র": "Debendra",
+  "হরগঙ্গা": "Haraganga", "তোলারাম": "Tolaram", "ভাওয়াল": "Bhawal", "বদরে": "Badre",
+  "নাজিমুদ্দিন": "Nazimuddin", "সোহরাওয়ার্দী": "Suhrawardy", "বৃন্দাবন": "Brindaban",
+  "ভিক্টোরিয়া": "Victoria", "ইডেন": "Eden", "তিতুমীর": "Titumir", "বদরুন্নেসা": "Badrunnesa",
+  "মুমিনুন্নিসা": "Muminunnisa", "নাসিরাবাদ": "Nasirabad", "এমসি": "MC", "বিএম": "BM",
+  "বিএল": "BL", "কেসি": "KC", "পিসি": "PC"
+};
+
+const BN_CONS = {"ক":"k","খ":"kh","গ":"g","ঘ":"gh","ঙ":"ng","চ":"ch","ছ":"chh","জ":"j","ঝ":"jh","ঞ":"n","ট":"t","ঠ":"th","ড":"d","ঢ":"dh","ণ":"n","ত":"t","থ":"th","দ":"d","ধ":"dh","ন":"n","প":"p","ফ":"f","ব":"b","ভ":"bh","ম":"m","য":"j","র":"r","ল":"l","শ":"sh","ষ":"sh","স":"s","হ":"h","ড়":"r","ঢ়":"rh","য়":"y","ৎ":"t"};
+const BN_VOWEL = {"অ":"a","আ":"a","ই":"i","ঈ":"i","উ":"u","ঊ":"u","ঋ":"ri","এ":"e","ঐ":"oi","ও":"o","ঔ":"ou"};
+const BN_SIGN = {"া":"a","ি":"i","ী":"i","ু":"u","ূ":"u","ৃ":"ri","ে":"e","ৈ":"oi","ো":"o","ৌ":"ou","ং":"ng","ঃ":"h","ঁ":"n"};
+const BN_DIGIT = {"০":"0","১":"1","২":"2","৩":"3","৪":"4","৫":"5","৬":"6","৭":"7","৮":"8","৯":"9"};
+
+function hasBengali(v) {
+  return /[\u0980-\u09FF]/.test(String(v || ""));
+}
+
+function transliterateWord(word) {
+  const chars = Array.from(word);
+  let out = "";
+  for (let i = 0; i < chars.length; i++) {
+    const ch = chars[i];
+    const next = chars[i + 1] || "";
+    if (BN_DIGIT[ch]) { out += BN_DIGIT[ch]; continue; }
+    if (BN_VOWEL[ch]) { out += BN_VOWEL[ch]; continue; }
+    if (BN_SIGN[ch]) { out += BN_SIGN[ch]; continue; }
+    if (ch === "্") continue;
+    if (BN_CONS[ch]) {
+      if (next === "্") { out += BN_CONS[ch]; i++; }
+      else if (BN_SIGN[next]) { out += BN_CONS[ch] + BN_SIGN[next]; i++; }
+      else if (!next) { out += BN_CONS[ch]; }
+      else { out += BN_CONS[ch] + "a"; }
+      continue;
+    }
+    out += ch;
+  }
+  return out ? out.charAt(0).toUpperCase() + out.slice(1) : out;
+}
+
+function englishText(value) {
+  const raw = String(value == null ? "" : value).trim().replace(/\s+/g, " ");
+  if (!raw) return "";
+  if (!hasBengali(raw)) return raw;
+  if (INSTITUTION_EN[raw]) return INSTITUTION_EN[raw];
+  return raw.split(" ").map((token) => {
+    const match = token.match(/^([\(\[]?)(.*?)([\)\],।.]*)$/);
+    const core = match ? match[2] : token;
+    const suffix = match ? match[3].replace(/।/g, "") : "";
+    if (!core) return token;
+    if (!hasBengali(core)) return token;
+    const mapped = WORD_EN[core] || core.split("-").map((part) => WORD_EN[part] || transliterateWord(part)).join("-");
+    return (match ? match[1] : "") + mapped + suffix;
+  }).join(" ");
+}
+
+function englishInstitution(user) {
+  const englishFields = [user.institution_en, user.institution_english, user.college_en, user.college_english, user.institution_name_en, user.college_name_en, user.english_institution, user.english_college];
+  for (const field of englishFields) {
+    const v = String(field == null ? "" : field).trim();
+    if (v && !hasBengali(v)) return v;
+  }
+  return englishText(user.institution || user.college || user.institution_name || user.college_name || "");
+}
+
 function popupStyles() {
   return `<style>
 .cmb-profile-overlay{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px 16px;background:rgba(10,32,22,.58);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);overflow-y:auto;font-family:"Hind Siliguri",system-ui,-apple-system,"Segoe UI",sans-serif;animation:cmb-fade .3s ease both}
@@ -58,7 +233,6 @@ function popupStyles() {
 .cmb-profile-btn{display:block;width:100%;box-sizing:border-box;padding:8px 14px;border-radius:11px;font-size:15.5px;font-weight:700;text-decoration:none;text-align:center;cursor:pointer;font-family:inherit}
 .cmb-profile-btn-open{background:linear-gradient(135deg,#23935a,#1e7a4b 55%,#166534);color:#fff;border:none;box-shadow:0 10px 22px rgba(30,122,75,.35)}
 .cmb-profile-btn-open:hover{filter:brightness(1.06)}
-
 @keyframes cmb-fade{from{opacity:0}to{opacity:1}}
 @keyframes cmb-pop{from{opacity:0;transform:translateY(22px) scale(.96)}to{opacity:1;transform:none}}
 @media (max-width:480px){.cmb-profile-card{padding:22px 18px 18px;border-radius:20px}.cmb-profile-avatar,.cmb-profile-initial{width:72px;height:72px}.cmb-profile-name{font-size:20px}}
@@ -83,7 +257,6 @@ for(var i=0;i<closers.length;i++){closers[i].addEventListener("click",closePopup
 overlay.addEventListener("click",function(e){if(e.target===overlay)closePopup();});
 document.addEventListener("keydown",function(e){if(e.key==="Escape")closePopup();});
 if(!cfg.autoOpen||!cfg.username)return;
-
 function showHint(){}
 if(/[?&]app=0(?:&|$)/.test(window.location.search)){showHint();return;}
 var ua=navigator.userAgent||"";
@@ -127,8 +300,10 @@ function profilePopup(user, username) {
     ? `<img class="cmb-profile-avatar" src="${esc(img)}" alt="${esc(name)}">`
     : `<div class="cmb-profile-initial">${esc(String(name).trim().charAt(0).toUpperCase() || "?")}</div>`;
   const unameLine = display ? `<div class="cmb-profile-username">@${esc(display)}</div>` : "";
-  const inst = user.institution ? `<p class="cmb-profile-inst">${esc(user.institution)}</p>` : "";
-  const course = user.course ? `<p class="cmb-profile-course">${esc(user.course)}</p>` : "";
+  const institution = englishInstitution(user);
+  const inst = institution ? `<p class="cmb-profile-inst">${esc(institution)}</p>` : "";
+  const courseText = englishText(user.course || "");
+  const course = courseText ? `<p class="cmb-profile-course">${esc(courseText)}</p>` : "";
   return `<div class="cmb-profile-overlay" id="cmb-profile-overlay">
   <div class="cmb-profile-card" role="dialog" aria-modal="true" aria-label="${esc(name)}">
     <button type="button" class="cmb-profile-close" data-cmb-close aria-label="Close">✕</button>
@@ -140,7 +315,6 @@ function profilePopup(user, username) {
     <div class="cmb-profile-actions">
       <a class="cmb-profile-btn cmb-profile-btn-open" href="campusmatebd://u/${encodeURIComponent(openId)}">Open App</a>
     </div>
-    
   </div>
 </div>`;
 }
@@ -276,8 +450,10 @@ module.exports = async function handler(req, res) {
   const openId = openIdentifier(user, username);
   const name = user.name || display || "CampusMate BD";
   const title = display ? name + " (@" + display + ")" : name;
-  const desc = user.institution
-    ? String(user.institution) + (user.course ? " • " + user.course : "")
+  const institution = englishInstitution(user);
+  const courseText = englishText(user.course || "");
+  const desc = institution
+    ? institution + (courseText ? " • " + courseText : "")
     : name + "'s profile on CampusMate BD";
   const ogImage = photoUrl(user.photo_url) || SITE_URL + "/logo.png";
   const canonicalUrl = SITE_URL + "/" + encodeURIComponent(display || openId);
