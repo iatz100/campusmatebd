@@ -15,10 +15,10 @@ function encodeStoragePath(p) { const q = p.indexOf("?"); const path = q >= 0 ? 
   const photo = values.find((v) => v != null && String(v).trim() !== ""); if (!photo) return "";
   const p = String(photo).trim().replace(/^["']+|["']+$/g, "");
   if (!p) return "";
-  if (/^(data:image\/|blob:)/i.test(p)) return p; if (p.indexOf("//") === 0) return "https:" + p; if (/^https?:\/\//i.test(p)) return p.replace(/^http:\/\//i, "https://");
+  if (/^(data:image\/|blob:)/i.test(p)) return p; if (p.indexOf("//") === 0) return "https:" + p; if (/^https?:\/\//i.test(p)) return p.replace(/^http:\/\//i, "https://").replace("/storage/v1/object/public/avatars/", "/storage/v1/object/public/images/avatars/");
   let clean = p.replace(/^\.\//, "").replace(/^\/+/, ""); clean = clean.replace(/^object\/public\//, "storage/v1/object/public/").replace(/^public\//, "storage/v1/object/public/");
-  if (clean.indexOf("storage/v1/") === 0) return SUPABASE_URL + "/" + encodeStoragePath(clean);
-  const path = clean.indexOf("/") >= 0 ? clean : "avatars/" + clean; return SUPABASE_URL + "/storage/v1/object/public/" + encodeStoragePath(path);
+  if (clean.indexOf("storage/v1/") === 0) return SUPABASE_URL + "/" + encodeStoragePath(clean.replace("storage/v1/object/public/avatars/", "storage/v1/object/public/images/avatars/"));
+  const path = clean.indexOf("images/") === 0 ? clean : clean.indexOf("/") >= 0 ? "images/" + clean : "images/avatars/" + clean; return SUPABASE_URL + "/storage/v1/object/public/" + encodeStoragePath(path);
 }
 
 function isNumericId(v) {
