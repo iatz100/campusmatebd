@@ -129,24 +129,6 @@ function profilePopup(user, username) {
 </div>`;
 }
 
-function notFoundPopup(username) {
-  const uname = username ? `<div class="cmb-profile-username">@${esc(username)}</div>` : "";
-  return `<div class="cmb-profile-overlay" id="cmb-profile-overlay">
-  <div class="cmb-profile-card" role="dialog" aria-modal="true" aria-label="ব্যবহারকারী পাওয়া যায়নি">
-    <button type="button" class="cmb-profile-close" data-cmb-close aria-label="বন্ধ করুন">✕</button>
-    <span class="cmb-profile-badge">🎓 CampusMate BD</span>
-    <div class="cmb-profile-nf-icon">🔍</div>
-    <h1 class="cmb-profile-name">ব্যবহারকারী পাওয়া যায়নি</h1>
-    ${uname}
-    <p class="cmb-profile-sub">এই ইউজারনেমে কোনো প্রোফাইল নেই। CampusMate BD অ্যাপ ডাউনলোড করে নিজের প্রোফাইল তৈরি করুন আর ক্যাম্পাসের বন্ধুদের সাথে যুক্ত হোন।</p>
-    <div class="cmb-profile-actions">
-      <a class="cmb-profile-btn cmb-profile-btn-download" href="/api/download">⬇️ অ্যাপ ডাউনলোড করুন</a>
-      <button type="button" class="cmb-profile-btn cmb-profile-btn-open" data-cmb-close>ওয়েবসাইট দেখুন</button>
-    </div>
-  </div>
-</div>`;
-}
-
 function replaceMeta(html, attr, name, value) {
   if (value == null || value === "") return html;
   const safeName = name.replace(/:/g, "\\:");
@@ -229,15 +211,7 @@ module.exports = async function handler(req, res) {
   const profileUrl = SITE_URL + "/" + encodeURIComponent(username);
   const renderNotFound = async () => {
     const home = await homepageHtml(req);
-    return res.status(404).send(injectPopup(home, {
-      title: "ব্যবহারকারী পাওয়া যায়নি",
-      desc: "CampusMate BD-তে এই ব্যবহারকারীকে পাওয়া যায়নি। অ্যাপ ডাউনলোড করে ক্যাম্পাসের বন্ধুদের সাথে যুক্ত হোন।",
-      ogType: "website",
-      url: profileUrl,
-      popup: notFoundPopup(username),
-      username: username,
-      autoOpen: false,
-    }));
+    return res.status(404).send(home);
   };
 
   if (!username || RESERVED.has(username.toLowerCase()) || !/^[A-Za-z0-9_.-]{1,50}$/.test(username)) {
