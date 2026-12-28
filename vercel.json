@@ -1,7 +1,1 @@
-{
-  "functions": {
-    "api/download.js": {
-      "maxDuration": 300
-    }
-  }
-}
+{"functions":{"api/download.js":{"maxDuration":300}},"rewrites":[{"source":"/:username((?!api$)[A-Za-z0-9_-]+)","destination":"/api/profile?username=:username"}]}
