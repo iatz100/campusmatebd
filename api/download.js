@@ -7,7 +7,7 @@ const { Readable } = require("stream");
 const { pipeline } = require("stream/promises");
 
 const APK_URL =
-  "https://github.com/iatz100/campusmatebd/releases/download/v1.1.29%2B30/CampusMateBD.apk";
+  "https://github.com/iatz100/campusmatebd/releases/download/v1.1.30%2B31/CampusMateBD.apk";
 const APK_FILENAME = "CampusMateBD.apk";
 
 module.exports = async (req, res) => {
